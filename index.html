@@ -292,7 +292,7 @@ input,select,textarea{font-size:16px}
   <div class="sitem"><b>Start, End</b>Jump to the start or the end of the loop.</div>
   <div class="sitem"><b>XF</b>Crossfade while you listen: blends the end of the loop into the start so it doesn't click. Tap to change.</div>
   <div class="sitem"><b>Metronome</b>Every loop starts as 4 equal bars and the metronome clicks on each one. Tap it to double the bars and clicks: 4, 8, 16, 32, 64, 128, then back to 4. The small number shows the bar count. Hold for on or off.</div>
-  <div class="sitem"><b>Zoom</b>Hold to zoom in on the middle of the loop, faster the longer you hold. Tap to zoom out a step. Double tap to zoom all the way out.</div>
+  <div class="sitem"><b>Zoom</b>Hold to zoom in, faster the longer you hold. It zooms on the start or end point you moved last, or the middle of the loop if you haven't moved either. Tap to zoom out a step. Double tap to zoom all the way out.</div>
   <div class="sitem"><b>Pull a line in from the edge</b>Start line off the left side? Drag in from the left edge and it comes to your finger. End line off the right side? Drag in from the right edge. Only that line moves, so the loop gets shorter or longer, even when it's locked.</div>
   <div class="sitem"><b>Framing</b>IG, YT and TT make vertical video. Whole picture (the starting setting) keeps everything you see in the video window and adds bars where it doesn't fill the screen. Fill screen crops the sides or top to fill it. Hold the button to choose.</div>
   <div class="sitem"><b>Export buttons</b>Tap one to export, then pick where it goes in the share sheet. IG, YT and TT come out vertical 9:16, the first button keeps the video's shape. Hold any of them for its own settings. The small label shows them: offset·crossfade, Q for Seam Quietest, M for Master.</div>
@@ -2450,7 +2450,7 @@ function suggest(quiet){
   const beat=60/S.bpm; let t0=S.grid0; while(t0<0.03) t0+=beat; while(t0-beat>=0.03) t0-=beat;
   let n=Math.round(4*4*beat*S.sr);
   if(t0*S.sr+n>total()){ t0=0; n=Math.min(n,total()); }
-  S.s0=snapOnset(Math.round(t0*S.sr)); S.n=n; if(S.s0+n>total()) S.n=total()-S.s0; S.div=4; S.locked=false; S.autoBars=4;
+  S.s0=snapOnset(Math.round(t0*S.sr)); S.n=n; if(S.s0+n>total()) S.n=total()-S.s0; S.div=4; S.locked=false; S.autoBars=4; S.lastMoved=null;
   viewLoop(); edited(true);
   if(!quiet) toast('Suggested 4 bars at '+S.bpm+' bpm');
 }
@@ -2605,12 +2605,12 @@ const stepSamples=()=>S.res==='sec'?S.n/S.div:S.res==='frame'?S.sr/S.fps:S.res==
 function moveStart(ds){
   if(!S.buf) return; ds=Math.round(ds);
   if(S.locked) S.s0=clamp(S.s0+ds,0,total()-S.n);
-  else { const end=S.s0+S.n, ns=clamp(S.s0+ds,0,end-minN()); S.n=end-ns; S.s0=ns; }
+  else { const end=S.s0+S.n, ns=clamp(S.s0+ds,0,end-minN()); S.n=end-ns; S.s0=ns; S.lastMoved='S'; }
   edited(true);
 }
 function moveEnd(ds){
   if(!S.buf) return; if(S.locked){ toast('Unlock to move the loop point'); return; }
-  S.n=clamp(S.n+Math.round(ds),minN(),total()-S.s0); edited(false);
+  S.n=clamp(S.n+Math.round(ds),minN(),total()-S.s0); S.lastMoved='L'; edited(false);
 }
 function resizeLoop(k){
   if(!S.buf) return; const nn=Math.round(S.n*k);
@@ -3029,11 +3029,11 @@ function drawSeam(g,W,top,wh,mid,amp,dpr){
       if(!S.mode){ vA().currentTime=st()+0.002; S.head=st(); }  return; }
     if(drag.k==='pan'){ const [a,b]=drag.view, dt=-(e.clientX-drag.x0)/r.width*(b-a); if(Math.abs(e.clientX-drag.x0)>5) drag.moved=true; setView(a+dt,b+dt); return; }
     const s=Math.round(clamp(tAt(e.clientX),0,S.dur)*S.sr);
-    if(drag.k==='Sedge'){ const end=S.s0+S.n; const ns=clamp(s,0,end-minN()); S.n=end-ns; S.s0=ns; }
-    else if(drag.k==='S'){ if(S.locked) S.s0=clamp(s-(drag.off||0),0,total()-S.n); else { const end=S.s0+S.n; const ns=clamp(s,0,end-minN()); S.n=end-ns; S.s0=ns; }
+    if(drag.k==='Sedge'){ const end=S.s0+S.n; const ns=clamp(s,0,end-minN()); S.n=end-ns; S.s0=ns; S.lastMoved='S'; }
+    else if(drag.k==='S'){ if(S.locked) S.s0=clamp(s-(drag.off||0),0,total()-S.n); else { S.lastMoved='S'; const end=S.s0+S.n; const ns=clamp(s,0,end-minN()); S.n=end-ns; S.s0=ns; }
       if(!S.mode){ vA().currentTime=st(); S.head=st(); } }
     else if(drag.k==='Lslide'){ S.s0=clamp(s-S.n,0,total()-S.n); if(!S.mode){ const t=Math.max(0,en()-0.5/S.fps); vA().currentTime=t; S.head=t; } }
-    else if(drag.k==='L'){ S.n=clamp(s-S.s0,minN(),total()-S.s0); if(!S.mode){ const t=Math.max(0,en()-0.5/S.fps); vA().currentTime=t; S.head=t; } }
+    else if(drag.k==='L'){ S.lastMoved='L'; S.n=clamp(s-S.s0,minN(),total()-S.s0); if(!S.mode){ const t=Math.max(0,en()-0.5/S.fps); vA().currentTime=t; S.head=t; } }
     
   });
   const up=e=>{
@@ -3719,12 +3719,13 @@ $('#psheet').onclick=e=>{ if(e.target.id==='psheet') $('#psheet').classList.add(
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{ if(e.touches.length>1&&!e.target.closest('#wave')) e.preventDefault(); },{passive:false});
 /* ---------- zoom button: hold = zoom in on the middle of the loop, faster the longer you hold; tap = out a step; double tap = all the way out ---------- */
+const zAnchor=()=>S.lastMoved==='S'?st():S.lastMoved==='L'?en():(st()+en())/2;
 (()=>{ const el=$('#zoomB'); let raf=null,t0=0,last=0,held=false,lastTap=0,singleT=null;
   const stepIn=now=>{ if(!S.buf) return; const dt=Math.min(0.05,(now-last)/1000); last=now; const hold=(now-t0)/1000;
     const rate=0.7+hold*0.9; // speeds up the longer you hold: about 3x in 1 s, 25x in 2 s, 450x in 3 s
-    const [a,b]=S.view, c=(st()+en())/2, w=Math.max((b-a)*Math.exp(-rate*dt),0.004); S.zoomPrev=null; setView(c-w/2,c+w/2); render(); raf=requestAnimationFrame(stepIn); };
+    const [a,b]=S.view, c=zAnchor(), w=Math.max((b-a)*Math.exp(-rate*dt),0.004); S.zoomPrev=null; setView(c-w/2,c+w/2); render(); raf=requestAnimationFrame(stepIn); };
   el.addEventListener('pointerdown',e=>{ if(!S.buf) return; held=false; t0=last=performance.now();
-    el._hold=setTimeout(()=>{ held=true; el.classList.add('on'); const [a,b]=S.view, c=(st()+en())/2, w=b-a; setView(c-w/2,c+w/2); raf=requestAnimationFrame(stepIn); },220); });
+    el._hold=setTimeout(()=>{ held=true; el.classList.add('on'); const [a,b]=S.view, c=zAnchor(), w=b-a; setView(c-w/2,c+w/2); raf=requestAnimationFrame(stepIn); },220); });
   const end=()=>{ clearTimeout(el._hold); if(raf){ cancelAnimationFrame(raf); raf=null; } el.classList.remove('on'); };
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,end));
   el.onclick=()=>{ if(held){ held=false; return; } if(!S.buf) return; const now=performance.now();
