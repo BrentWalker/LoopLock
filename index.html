@@ -2955,7 +2955,6 @@ function drawNormal(g,W,top,wh,mid,amp,dpr){
   rulers(g,W,top,a,b,X,dpr);
   // markers
   marker(g,xs,'#DC7B78','S',top,wh,false,dpr); marker(g,xe,'#7EB3D2','L',top,wh,true,dpr);
-  if(S.head!=null){ const xh=X(S.head); if(xh>=0&&xh<=W){ g.fillStyle='rgba(255,255,255,.9)'; g.fillRect(Math.round(xh),top,dpr,wh); } }
 }
 function rulers(g,W,top,a,b,X,dpr){ let H_;
   const span=b-a, target=span/6; const steps=[0.0001,0.0005,0.001,0.002,0.005,0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10,30,60];
