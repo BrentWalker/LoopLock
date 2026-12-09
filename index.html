@@ -77,7 +77,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #playB svg{width:26px;height:26px}
 #playB.on{background:linear-gradient(135deg,rgba(220,123,120,.45),rgba(126,179,210,.45))}
 #playB.beat{box-shadow:0 0 0 4px rgba(173,207,222,.6)}
-#metB{color:var(--air)} #metB svg{width:20px;height:20px;opacity:.28} #metB.on svg{opacity:1} #metB.on{border-color:rgba(173,207,222,.6);background:rgba(173,207,222,.1)} #metB{position:relative} #metN{position:absolute;right:5px;bottom:3px;font:800 9px "JetBrains Mono",monospace;color:var(--air);opacity:.45;line-height:1} #metB.on #metN{opacity:1}
+#metB{color:var(--air)} #metB svg{width:20px;height:20px;opacity:.28;transform:translate(-3px,-3px)} #metB.on svg{opacity:1} #metB.on{border-color:rgba(173,207,222,.6);background:rgba(173,207,222,.1)} #metB{position:relative} #metN{position:absolute;right:5px;bottom:3px;font:800 9px "JetBrains Mono",monospace;color:var(--air);opacity:.45;line-height:1} #metB.on #metN{opacity:1}
 .tb.lk{color:var(--blue);border-color:rgba(126,179,210,.4)}
 #lockTop.on{background:rgba(126,179,210,.18);border-color:rgba(126,179,210,.75)}
 .lockrow .tb.lk{background:rgba(126,179,210,.08);font-size:15px}
@@ -2677,8 +2677,8 @@ function jumpTo(t,label){
   render();
 }
 // while playing, START restarts the loop from its top; END plays the last stretch so you hear the seam
-$('#jS').onclick=()=>{ jumpTo(st()); if(S.mode==='loop'||S.mode==='skip') play(S.mode,{at:0}); else if(S.mode==='all'){ S.head=st(); play('all'); } };
-$('#jL').onclick=()=>{ jumpTo(Math.max(0,en()-0.5/S.fps));
+$('#jS').onclick=()=>{ S.lastMoved='S'; jumpTo(st()); if(S.mode==='loop'||S.mode==='skip') play(S.mode,{at:0}); else if(S.mode==='all'){ S.head=st(); play('all'); } };
+$('#jL').onclick=()=>{ S.lastMoved='L'; jumpTo(Math.max(0,en()-0.5/S.fps));
   if(S.mode==='loop') play('loop',{at:Math.max(0,ln()-Math.min(1.5,ln()/2))});
   else if(S.mode==='skip') play('skip',{at:Math.round(S.n/S.div)/S.sr});
   else if(S.mode==='all'){ S.head=Math.max(0,en()-1.5); play('all'); } };
@@ -2715,7 +2715,8 @@ function play(mode,opt={}){
   S.mode=mode; render();
 }
 $('#stopB').onclick=()=>stopAll();
-$('#playB').onclick=()=>{ if(S.mode==='loop') stop(); else play('loop'); };
+// Play always (re)starts the loop from its start; Stop is the only way to stop
+$('#playB').onclick=()=>play('loop',{at:0});
 $('#skipB').onclick=()=>{ if($('#skipB')._held){ $('#skipB')._held=false; return; } if(S.mode==='skip') stop(); else play('skip'); };
 
 /* metronome: fires on the division lines while the loop plays */
