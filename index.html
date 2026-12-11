@@ -3749,7 +3749,9 @@ function layoutStage(){
   if(!S.cropping){ S.vz.x=clamp(S.vz.x,-mx,mx); S.vz.y=clamp(S.vz.y,-my,my); }
   const px=S.cropping?0:S.vz.x, py=S.cropping?0:S.vz.y;
   const L=W/2-(c.x+c.w/2)*fw+px, T=H/2-(c.y+c.h/2)*fh+py;
-  VS.forEach(v=>{ v.classList.add('laid'); v.style.left=L+'px'; v.style.top=T+'px'; v.style.width=fw+'px'; v.style.height=fh+'px'; });
+  // show only what's inside the crop: clip each player to the crop rectangle (whole frame while cropping)
+  const clip=S.cropping?'none':`inset(${c.y*fh}px ${(1-c.x-c.w)*fw}px ${(1-c.y-c.h)*fh}px ${c.x*fw}px)`;
+  VS.forEach(v=>{ v.classList.add('laid'); v.style.left=L+'px'; v.style.top=T+'px'; v.style.width=fw+'px'; v.style.height=fh+'px'; v.style.clipPath=v.style.webkitClipPath=clip; });
   $('#cropB').classList.toggle('on',S.crop.w<0.999||S.crop.h<0.999);
   st.style.touchAction=(S.cropping||S.vz.z>1)?'none':'pan-y';
   return {W,H,L,T,fw,fh};
