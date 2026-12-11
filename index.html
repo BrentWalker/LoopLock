@@ -2676,12 +2676,9 @@ function jumpTo(t,label){
   if(!S.mode){ S.head=t; vA().currentTime=Math.max(0,t)+0.002; }
   render();
 }
-// while playing, START restarts the loop from its top; END plays the last stretch so you hear the seam
-$('#jS').onclick=()=>{ S.lastMoved='S'; jumpTo(st()); if(S.mode==='loop'||S.mode==='skip') play(S.mode,{at:0}); else if(S.mode==='all'){ S.head=st(); play('all'); } };
-$('#jL').onclick=()=>{ S.lastMoved='L'; jumpTo(Math.max(0,en()-0.5/S.fps));
-  if(S.mode==='loop') play('loop',{at:Math.max(0,ln()-Math.min(1.5,ln()/2))});
-  else if(S.mode==='skip') play('skip',{at:Math.round(S.n/S.div)/S.sr});
-  else if(S.mode==='all'){ S.head=Math.max(0,en()-1.5); play('all'); } };
+// START and END only move the view (and aim the zoom); they never restart playback. Only Play restarts the loop.
+$('#jS').onclick=()=>{ S.lastMoved='S'; jumpTo(st()); };
+$('#jL').onclick=()=>{ S.lastMoved='L'; jumpTo(Math.max(0,en()-0.5/S.fps)); };
 function joinSegments(segs){
   const b=S.buf, ch=b.numberOfChannels, tot=segs.reduce((s,[a,e])=>s+(e-a),0);
   const out=ac().createBuffer(ch,tot,S.sr);
