@@ -38,7 +38,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .pill.dim{color:var(--dim)}
 .pill.on{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28)}
 .pill[disabled]{opacity:.3;pointer-events:none}
-#stage{position:relative;height:calc(var(--avail) * .35);min-height:120px;touch-action:none;background:#313043;border-radius:20px 20px 0 0;overflow:hidden;
+#stage{position:relative;height:calc(var(--avail) * .35);min-height:120px;touch-action:pan-y;background:#313043;border-radius:20px 20px 0 0;overflow:hidden;
   display:flex;align-items:center;justify-content:center;border:1px solid var(--line)}
 #stage video.pv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;z-index:1}
 #stage video.pv.front{z-index:2}
@@ -58,7 +58,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #empty p{margin:0;color:var(--dim);font-size:12px;max-width:270px}
 .badge{position:absolute;top:10px;font-size:10px;font-weight:700;letter-spacing:.14em;padding:4px 9px;border-radius:999px;background:rgba(49,48,67,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #bMode{left:50%;transform:translateX(-50%);color:var(--white);background:rgba(124,93,72,.85);display:none}
-#bLock{right:10px;color:var(--blue);display:none}
+#bLock{right:58px;color:var(--blue);display:none}
 #bTime{left:10px;bottom:10px;top:auto;color:var(--txt);letter-spacing:.04em;font-weight:600}
 
 
@@ -148,7 +148,13 @@ html,body{touch-action:manipulation;overscroll-behavior:none}
 input,select,textarea{font-size:16px}
 #xLuRow.dim,#xLdRow.dim{opacity:.35}
 #stage video.pv.laid{inset:auto;object-fit:fill;max-width:none;max-height:none}
-.vgrip{height:14px;width:72px;margin:5px auto 3px;border-radius:7px;background:var(--purple,#57556F);touch-action:none;cursor:ns-resize;position:relative}
+.griprow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:24px;margin:2px 0 0}
+#minB{justify-self:end;width:34px;height:24px;border:0;background:none;color:var(--air);opacity:.8;padding:0;display:flex;align-items:center;justify-content:center}
+#minB svg{width:18px;height:18px;transition:transform .2s}
+body.mini #minB svg{transform:rotate(180deg)}
+body.mini #vscrub,body.mini #waveWrap,body.mini #nudgeU,body.mini #nudgeK,body.mini .toolrow,body.mini #tabpanels,body.mini #tabs,body.mini #vGrip{display:none!important}
+body.mini #stage{height:calc(var(--avail) - 150px)!important;max-height:none}
+.vgrip{height:14px;width:72px;margin:0 auto;border-radius:7px;background:var(--purple,#57556F);touch-action:none;cursor:ns-resize;position:relative}
 .vgrip::before,.vgrip::after{content:"";position:absolute;left:18px;right:18px;height:2px;border-radius:1px;background:var(--air);opacity:.75}
 .vgrip::before{top:4px}.vgrip::after{top:8px}
 #cropB.on{border-color:var(--air);color:var(--air)}
@@ -241,7 +247,7 @@ input,select,textarea{font-size:16px}
     <div class="badge mono hide" id="bTime">0:00.000</div>
   </div>
   <canvas id="vscrub"></canvas>
-  <div class="vgrip" id="vGrip" title="Drag to resize the video, double tap for preset sizes"></div>
+  <div class="griprow"><span></span><div class="vgrip" id="vGrip" title="Drag to resize the video, double tap for preset sizes"></div><button id="minB" title="Minimize: just the video and the play row"><svg viewBox="0 0 24 24"><path d="M5 15.5 12 8l7 7.5z" fill="currentColor"/></svg></button></div>
 
 <div id="waveWrap"><canvas id="wave"></canvas></div>
 
@@ -318,6 +324,7 @@ input,select,textarea{font-size:16px}
   <div class="sitem"><b>Pull a line in from the edge</b>Start line off the left side? Drag in from the left edge and it comes to your finger. End line off the right side? Drag in from the right edge. Only that line moves, so the loop gets shorter or longer, even when it's locked.</div>
   <div class="sitem"><b>Framing</b>IG, YT and TT make vertical video. Whole picture (the starting setting) keeps everything you see in the video window and adds bars where it doesn't fill the screen. Fill screen crops the sides or top to fill it. Hold the button to choose.</div>
   <div class="sitem"><b>Crop and video size</b>The crop icon, top right of the video, crops the picture for every export: drag the box or pick a shape, then DONE. Drag the purple bar under the video to resize the window, double tap it for presets. Pinch the picture to zoom in for a closer look, double tap to zoom out.</div>
+  <div class="sitem"><b>Minimize</b>The small triangle at the right end of the purple bar hides everything except the video and the play row, and the video grows to fill the screen. Tap it again to bring everything back.</div>
   <div class="sitem"><b>Export buttons</b>Tap one to export, then pick where it goes in the share sheet. IG, YT and TT come out vertical 9:16, the first button keeps the video's shape. Hold any of them for its own settings. The small label shows them: offset·crossfade, Q for Seam Quietest, M for Master.</div>
   <div class="sitem"><b>EQ tab</b>Low shelf 150 Hz and high shelf 8 kHz go 18 dB either way, mid bell 2.5 kHz goes 12. Press and hold a knob's name to change its frequency. Drag a knob up or down, double tap to reset. You hear it while playing and it goes into every export.</div>
   <div class="sitem"><b>Save tab</b>Save Project keeps the video and everything about the loop, EQ included. Projects lists them so you can open or delete one.</div>
@@ -3740,6 +3747,7 @@ function layoutStage(){
   const L=W/2-(c.x+c.w/2)*fw+px, T=H/2-(c.y+c.h/2)*fh+py;
   VS.forEach(v=>{ v.classList.add('laid'); v.style.left=L+'px'; v.style.top=T+'px'; v.style.width=fw+'px'; v.style.height=fh+'px'; });
   $('#cropB').classList.toggle('on',S.crop.w<0.999||S.crop.h<0.999);
+  st.style.touchAction=(S.cropping||S.vz.z>1)?'none':'pan-y';
   return {W,H,L,T,fw,fh};
 }
 // size grip: drag for 20 to 85% of the screen, double tap for presets, remembered
@@ -3762,10 +3770,16 @@ function layoutStage(){
   st.addEventListener('pointermove',e=>{ if(!pts.has(e.pointerId)) return; const p0=pts.get(e.pointerId); pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(g&&pts.size>=2){ const [a,b]=[...pts.values()], d=Math.hypot(a.x-b.x,a.y-b.y)||1, z=clamp(g.z*d/g.d,1,8), cx=(a.x+b.x)/2, cy=(a.y+b.y)/2;
       S.vz.z=z; S.vz.x=g.x*z/g.z+(cx-g.cx); S.vz.y=g.y*z/g.z+(cy-g.cy); layoutStage(); return; }
-    if(sy&&pts.size===1){ if(S.vz.z>1){ S.vz.x=sy.vx+(e.clientX-sy.x); S.vz.y=sy.vy+(e.clientY-sy.y); layoutStage(); } else window.scrollBy(0,p0.y-e.clientY); } });
+    if(sy&&pts.size===1){ if(S.vz.z>1){ S.vz.x=sy.vx+(e.clientX-sy.x); S.vz.y=sy.vy+(e.clientY-sy.y); layoutStage(); } } });
   const up=e=>{ pts.delete(e.pointerId); if(pts.size<2) g=null; if(!pts.size) sy=null; };
   st.addEventListener('pointerup',up); st.addEventListener('pointercancel',up);
 })();
+// minimize: only the video and the play row stay, the video fills the space
+function setMini(on){ document.body.classList.toggle('mini',on); try{ localStorage.setItem('ll_mini',on?'1':''); }catch(_){}
+  $('#minB').title=on?'Bring everything back':'Minimize: just the video and the play row'; window.scrollTo(0,0);
+  requestAnimationFrame(()=>{ layoutStage(); if(S.cropping) cropDraw(); draw(); }); }
+$('#minB').onclick=()=>setMini(!document.body.classList.contains('mini'));
+try{ if(localStorage.getItem('ll_mini')) setMini(true); }catch(_){}
 // crop mode: box with handles over the whole frame, shapes, reset, done
 const CROP_AR=[['free','Free'],['916','9:16'],['45','4:5'],['11','1:1'],['169','16:9']], AR={'916':9/16,'45':4/5,'11':1,'169':16/9};
 let TC=null, cropAr='free';
