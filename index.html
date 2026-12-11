@@ -67,17 +67,19 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #wave{width:100%;height:clamp(112px,calc(var(--avail) * .17),200px);display:block;border-radius:0 0 14px 14px;background:linear-gradient(180deg,#313043,rgba(49,48,67,.82));border:1px solid var(--line);touch-action:none}
 
 
-.transport{display:grid;grid-template-columns:1fr 44px 66px 44px 1fr;gap:10px;margin-top:8px;align-items:center}
+.transport{display:grid;grid-template-columns:1fr 56px 66px 56px 1fr;gap:10px;margin-top:8px;align-items:center}
 .transport .oval{height:46px}
-#stopB,.transport #metB{width:44px;height:44px;border-radius:50%;padding:0}
+#stopB,.transport #metB{width:56px;height:56px;border-radius:50%;padding:0}
 #stopB{color:var(--white)}
-#stopB svg{width:16px;height:16px}
+#stopB svg{width:19px;height:19px}
 #stopB.hot{background:rgba(220,123,120,.35);border-color:var(--fire)}
 #playB{width:66px;height:66px;border-radius:50%;padding:0;background:linear-gradient(135deg,rgba(220,123,120,.3),rgba(126,179,210,.3));border:1.5px solid rgba(255,255,255,.25)}
 #playB svg{width:26px;height:26px}
 #playB.on{background:linear-gradient(135deg,rgba(220,123,120,.45),rgba(126,179,210,.45))}
 #playB.beat{box-shadow:0 0 0 4px rgba(173,207,222,.6)}
-#metB{color:var(--air)} #metB svg{width:20px;height:20px;opacity:.28;transform:translate(-3px,-3px)} #metB.on svg{opacity:1} #metB.on{border-color:rgba(173,207,222,.6);background:rgba(173,207,222,.1)} #metB{position:relative} #metN{position:absolute;right:5px;bottom:3px;font:800 9px "JetBrains Mono",monospace;color:var(--air);opacity:.45;line-height:1} #metB.on #metN{opacity:1}
+#metB{color:var(--air);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+#metB svg{width:22px;height:22px;opacity:.35} #metB.on svg{opacity:1} #metB.on{border-color:rgba(173,207,222,.6);background:rgba(173,207,222,.1)}
+#metN{font:800 10px "JetBrains Mono",monospace;color:var(--air);opacity:.5;line-height:1} #metB.on #metN{opacity:1}
 .tb.lk{color:var(--blue);border-color:rgba(126,179,210,.4)}
 #lockTop.on{background:rgba(126,179,210,.18);border-color:rgba(126,179,210,.75)}
 .lockrow .tb.lk{background:rgba(126,179,210,.08);font-size:15px}
@@ -235,7 +237,7 @@ input,select,textarea{font-size:16px}
     <button class="tb lk oval" id="lockTop" title="Lock the loop length (L)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path class="shk" d="M7 11V8a5 5 0 0 1 9.6-2"/><rect x="5" y="11" width="14" height="10" rx="2.5"/></svg><span id="lockTopT">LOCK</span></button>
     <button class="tb" id="stopB" title="Stop everything: playback and export (Esc)"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg></button>
     <button class="tb" id="playB" title="Play loop (space)"><svg id="playIc" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg><span id="playT" class="hide"></span></button>
-    <button class="tb" id="metB" title="Metronome: tap to double the bars, hold for on or off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M9 3h6l4 18H5z"/><path d="M6.5 15h11"/><path d="M12 15l5-9"/><circle cx="17" cy="6" r="1.3" fill="currentColor"/></svg><span id="metN">4</span></button>
+    <button class="tb" id="metB" title="Metronome: tap to double the bars, hold for on or off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M9 3h6l4 18H5z"/><path d="M6.5 17.5h11"/><g id="metArm"><path d="M12 17.5V5.5"/><rect x="10.4" y="8" width="3.2" height="2.6" rx=".6" fill="currentColor" stroke="none"/></g></svg><span id="metN">4</span></button>
     <button class="tb k oval" id="skipB">BAR SKIP</button>
   </div>
   <div class="toolrow">
@@ -2789,8 +2791,13 @@ function syncVideo(abs,p,target){
   else if(Math.abs(drift)>0.025) v.playbackRate=clamp(1-drift*2,0.85,1.15);
   else if(v.playbackRate!==1) v.playbackRate=1;
 }
+function metSwing(){ const arm=$('#metArm'); if(!arm) return; let a=0;
+  if(S.pb&&S.pb.period&&S.met!=='off'&&(S.mode==='loop'||S.mode==='skip')){
+    const p=((ctx.currentTime-S.pb.t0)%S.pb.period+S.pb.period)%S.pb.period, bar=S.mode==='skip'?Math.round(S.n/S.div)/S.sr:S.pb.period/S.div;
+    a=24*Math.cos(Math.PI*(p/bar)); }
+  arm.setAttribute('transform','rotate('+a.toFixed(1)+' 12 17.5)'); }
 function tick(){
-  metTick();
+  metTick(); metSwing();
   if(S.pb){
     let abs=ctx.currentTime-S.pb.t0; if(abs<0) abs=0; const p=S.pb.period?abs%S.pb.period:abs;
     const target=S.pb.map(p); S.head=target;
