@@ -2932,6 +2932,11 @@ function drawNormal(g,W,top,wh,mid,amp,dpr){
   rulers(g,W,top,a,b,X,dpr);
   // markers
   marker(g,xs,'#DC7B78','S',top,wh,false,dpr); marker(g,xe,'#7EB3D2','L',top,wh,true,dpr);
+  // song play line: only while playing, white with a small play triangle on top so it can't pass for a bar line
+  if(S.mode&&S.pb&&S.head!=null){ const xh=Math.round(X(S.head)); if(xh>=0&&xh<=W){
+    g.fillStyle='rgba(255,255,255,.18)'; g.fillRect(xh-2*dpr,top,5*dpr,wh);
+    g.fillStyle='#FFFFFF'; g.fillRect(xh,top,dpr*1.5,wh);
+    const ty=top+2*dpr, tw=6*dpr; g.beginPath(); g.moveTo(xh-tw/2+dpr*.75,ty); g.lineTo(xh+tw/2+dpr*.75,ty); g.lineTo(xh+dpr*.75,ty+tw); g.closePath(); g.fill(); } }
 }
 function rulers(g,W,top,a,b,X,dpr){ let H_;
   const span=b-a, target=span/6; const steps=[0.0001,0.0005,0.001,0.002,0.005,0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10,30,60];
