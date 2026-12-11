@@ -3781,7 +3781,8 @@ function layoutStage(){
 // minimize: only the video and the play row stay, the video fills the space
 function setMini(on){ document.body.classList.toggle('mini',on); try{ localStorage.setItem('ll_mini',on?'1':''); }catch(_){}
   $('#minB').title=on?'Bring everything back':'Minimize: just the video and the play row'; window.scrollTo(0,0);
-  requestAnimationFrame(()=>{ layoutStage(); if(S.cropping) cropDraw(); draw(); }); }
+  layoutStage(); if(S.cropping) cropDraw(); // place the picture in the same instant the window resizes
+  requestAnimationFrame(draw); }
 $('#minB').onclick=()=>setMini(!document.body.classList.contains('mini'));
 try{ if(localStorage.getItem('ll_mini')) setMini(true); }catch(_){}
 // crop mode: box with handles over the whole frame, shapes, reset, done
